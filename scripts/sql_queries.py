@@ -7,7 +7,8 @@ Description: Read and validate CSV data before saving it to SQLite.
 #imports
 import csv
 import sqlite3
-from datetime import date, time
+from contextlib import closing
+from datetime import date, datetime, time
 from pathlib import Path
 
 #converts csv file to SQL database table
@@ -28,14 +29,18 @@ def csv_convertor_to_SQL(csv_path):
             raise ValueError("CSV must contain MonsterID, Date, Time, MonsterType and Price columns")
 
         #creates sql table
-        with sqlite3.connect(db_path) as db:
+        with closing(sqlite3.connect(db_path)) as db, db:
             db.execute("""CREATE TABLE IF NOT EXISTS monster_sales (
                 MonsterID INTEGER PRIMARY KEY,
                 Date TEXT NOT NULL,
                 Time TEXT NOT NULL,
                 MonsterType TEXT NOT NULL,
-                Price REAL NOT NULL CHECK (Price > 0 AND Price <= 20)
+                Price REAL NOT NULL CHECK (Price > 0 AND Price <= 20),
+                OnBrand TEXT
             )""")
+            columns = {column[1] for column in db.execute("PRAGMA table_info(monster_sales)")}
+            if "OnBrand" not in columns:
+                db.execute("ALTER TABLE monster_sales ADD COLUMN OnBrand TEXT")
 
             #reads every row and writes in sql table
             for line, row in enumerate(rows, start=2):
@@ -47,9 +52,16 @@ def csv_convertor_to_SQL(csv_path):
 
                     #saves each rows data points
                     monster_id = int(row["MonsterID"])
-                    sale_date = date.fromisoformat(row["Date"].strip())
+                    raw_date = row["Date"].strip()
+                    if "/" in raw_date:
+                        sale_date = datetime.strptime(raw_date, "%d/%m/%Y").date()
+                    else:
+                        sale_date = date.fromisoformat(raw_date)
                     sale_time = time.fromisoformat(row["Time"].strip())
                     price = float(row["Price"])
+                    brand = {"yes": "Yes", "no": "No"}.get(
+                        (row.get("OnBrand") or "").strip().lower()
+                    )
 
                     #error check
                     if monster_id <= 0:
@@ -59,9 +71,13 @@ def csv_convertor_to_SQL(csv_path):
 
                     #inserts data into table if valid
                     db.execute(
-                        "INSERT INTO monster_sales VALUES (?, ?, ?, ?, ?)",
+                        """INSERT INTO monster_sales
+                           (MonsterID, Date, Time, MonsterType, Price, OnBrand)
+                           VALUES (?, ?, ?, ?, ?, ?)
+                           ON CONFLICT(MonsterID) DO UPDATE SET
+                               OnBrand = COALESCE(excluded.OnBrand, monster_sales.OnBrand)""",
                         (monster_id, sale_date.isoformat(), sale_time.isoformat(),
-                         row["MonsterType"].strip(), price),
+                         row["MonsterType"].strip(), price, brand),
                     )
 
                 #error check
@@ -109,7 +125,7 @@ SALES_BY_FLAVOUR_QUERY = """
 #runs above sql commands
 def show_sales_reports(db_path):
     #opens sql database file
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db:
 
         #executes query
         total_orders, total_sales = db.execute(TOTAL_SALES_QUERY).fetchone()
