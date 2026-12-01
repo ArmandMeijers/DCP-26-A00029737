@@ -6,23 +6,25 @@ Description: interprets and creates visualizations for the data.
 
 #imports
 import sqlite3
-
 import pandas as pd
 from matplotlib.figure import Figure
 
 #loads sql table and calls query
 def load_sales(db_path):
-    conn = sqlite3.connect(db_path)
+    connection = sqlite3.connect(db_path)
     try:
-        return pd.read_sql("SELECT * FROM monster_sales", conn, parse_dates=["Date"])
+        return pd.read_sql("SELECT * FROM monster_sales", connection, parse_dates=["Date"])
     finally:
-        conn.close()
+        connection.close()
 
 #plots daily sales per day
 def plot_daily_sales(df, ax):
+    #get data
     revenue = df.resample("D", on="Date")["Price"].sum()
+    #plot data anbd how
     ax.plot(revenue.index, revenue, marker="o", markersize=3)
     ax.tick_params(axis="x", labelrotation=30)
+    #labels
     ax.set(xlabel="Sale date", ylabel="Total sales (€)")
 
 #plots number of sales per monster flavour
@@ -71,6 +73,7 @@ def plot_time_by_day(df, ax):
 
 #calls all plot functions and creates figures, returning plotted figures
 def create_sales_figures(df):
+    #calls all plotting functions
     charts = {
         "Daily sales": plot_daily_sales,
         "Popular flavours": plot_flavour_comparison,
@@ -79,7 +82,10 @@ def create_sales_figures(df):
         "Price distribution": plot_price_distribution,
         "Purchase times": plot_time_by_day,
     }
+    
     figures = {}
+    
+    #saves figures in list
     for title, plot in charts.items():
         figure = Figure(figsize=(8, 4), layout="constrained")
         ax = figure.add_subplot()
@@ -91,4 +97,6 @@ def create_sales_figures(df):
         else:
             plot(df, ax)
         figures[title] = figure
+        
+    #return figures
     return figures
