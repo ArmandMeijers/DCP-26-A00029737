@@ -1,6 +1,6 @@
 # Data Centric Programming Assignment 2026
 
-This Python desktop app records your drink purchases in a **CSV file**, imports the data into **SQLite**, and displays the results in charts.
+This Python desktop app records your drink purchases in a **CSV file**, imports the data into **SQLite**, and displays the results as graphs in a dedicated application using ttkbootstrap.
 
 ## Questions
 
@@ -40,6 +40,42 @@ python main.py
 3. The visualisation module loads the table into a pandas DataFrame and creates the Matplotlib charts. The frontend displays each chart in its own tab on the graph page.
 
 The tabs show daily sales, flavour popularity by order count, the top 10 dates by total spend, on-brand versus off-brand order counts, the price distribution, and purchase times by date.
+
+### Saving a purchase
+
+The form appends the entered values and the next purchase ID to the CSV.
+
+```python
+with self.csv_path.open("a", newline="", encoding="utf-8") as file:
+    if lines and not lines[-1].endswith(("\n", "\r")):
+        file.write("\r\n")
+    csv.DictWriter(file, fieldnames=fieldnames).writerow({
+        **values,
+        "MonsterID": next_id,
+    })
+```
+
+### Reading the SQLite table
+
+Pandas loads the table and parses the `Date` column so it can group purchases by date.
+
+```python
+def load_sales(db_path):
+    connection = sqlite3.connect(db_path)
+    try:
+        return pd.read_sql("SELECT * FROM monster_sales", connection, parse_dates=["Date"])
+    finally:
+        connection.close()
+```
+
+### Plotting daily sales
+
+Pandas adds up the prices for each day, and Matplotlib plots the daily totals.
+
+```python
+revenue = df.resample("D", on="Date")["Price"].sum()
+ax.plot(revenue.index, revenue, marker="o", markersize=3)
+```
 
 ## Project structure
 
