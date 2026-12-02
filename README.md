@@ -22,6 +22,13 @@ Each row in the CSV represents one purchase.
 | `Price` | Decimal number | Purchase price in euros. The SQLite import accepts prices above €0 and up to €20. |
 | `OnBrand` | Text | `Yes` for on-brand or `No` for off-brand. The brand chart displays missing values as `Unknown`. |
 
+## The application
+
+![Front Page](images/AppImages/Image1.png)
+![Add data page](images/AppImages/Image2.png)
+![Graph display page](images/AppImages/Image3.png)
+![Graph display page](images/AppImages/Image4.png)
+
 ## Instructions for use
 
 ```powershell

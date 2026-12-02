@@ -17,6 +17,30 @@ def load_sales(db_path):
     finally:
         connection.close()
 
+def plot_flavour_quantity_over_time(df, ax):
+    # Count orders by day and flavour then keeps a running total for each flavour.
+    daily_counts = (
+        df.groupby([pd.Grouper(key="Date", freq="D"), "MonsterType"])
+          .size()
+          .unstack(fill_value=0)
+          .sort_index()
+    )
+
+    # Include days with no sales so each line stays flat between sale dates.
+    dates = pd.date_range(daily_counts.index.min(), daily_counts.index.max(), freq="D")
+    daily_counts = daily_counts.reindex(dates, fill_value=0)
+    cumulative_counts = daily_counts.cumsum()
+
+    cumulative_counts.plot(ax=ax, markersize=3)
+
+    ax.tick_params(axis="x", labelrotation=30)
+    ax.set(
+        xlabel="Sale date",
+        ylabel="Cumulative number of orders",
+    )
+    ax.legend(title="Flavour")
+
+
 #plots daily sales per day
 def plot_daily_sales(df, ax):
     #get data
@@ -71,10 +95,12 @@ def plot_time_by_day(df, ax):
     ax.set_yticks(ticks, [f"{hour:02d}:00" for hour in ticks])
     ax.set(ylim=(0, 24), xlabel="Sale date", ylabel="Time of day")
 
+
 #calls all plot functions and creates figures, returning plotted figures
 def create_sales_figures(df):
     #calls all plotting functions
     charts = {
+        "Flavour Quantity": plot_flavour_quantity_over_time,
         "Daily sales": plot_daily_sales,
         "Popular flavours": plot_flavour_comparison,
         "Top 10 days": plot_most_expensive_days,

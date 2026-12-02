@@ -37,8 +37,19 @@ class MainApp(ttk.Window):
     #home page setup, 2 buttons for graphs and add data
     def show_home(self):
         self.clear_page()
+        ttk.Label(
+            self.page,
+            text="DCP Project",
+            font=("TkDefaultFont", 24, "bold"),
+        ).pack(pady=(70, 8))
+        ttk.Label(
+            self.page,
+            text="Analysis on daily monster habits",
+            font=("TkDefaultFont", 14),
+        ).pack(pady=(0, 20))
+
         buttons = ttk.Frame(self.page)
-        buttons.place(relx=0.5, rely=0.5, anchor="center")#
+        buttons.place(relx=0.5, rely=0.62, anchor="center")
         
         #view 'add data' page button
         ttk.Button(buttons, text="Add data", command=self.show_add_data).pack(
