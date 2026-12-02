@@ -1,6 +1,6 @@
 # Data Centric Programming Assignment 2026
 
-This Python desktop app records your drink purchases in a **CSV file**, imports the data into **SQLite**, and displays the results as graphs in a dedicated application using ttkbootstrap.
+This Python desktop app records your drink purchases in a **CSV file**, imports the data into **SQLite**, and displays the results as graphs in a dedicated application using **ttkbootstrap**.
 
 ## Questions
 
@@ -15,12 +15,12 @@ Each row in the CSV represents one purchase.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `MonsterID` | Integer | Unique purchase ID. The app assigns the next ID when saving a sale. |
-| `Date` | Date | Purchase date. The CSV uses `DD/MM/YYYY`, and SQLite stores it as `YYYY-MM-DD`. |
-| `Time` | Time | Time of purchase in 24-hour format, with optional seconds. |
-| `MonsterType` | Text | Name or flavour of the drink. |
-| `Price` | Decimal number | Purchase price in euros. The SQLite import accepts prices above €0 and up to €20. |
-| `OnBrand` | Text | `Yes` for on-brand or `No` for off-brand. The brand chart displays missing values as `Unknown`. |
+| `MonsterID` | Integer | Unique purchase ID. |
+| `Date` | Date | Purchase date. The CSV uses `DD/MM/YYYY` |
+| `Time` | Time | Time of purchase in 24-hour format |
+| `MonsterType` | Text | Name or flavour of the drink|
+| `Price` | Decimal number | Purchase price in euros |
+| `OnBrand` | Boolean | `Yes` for on-brand or `No` for off-brand|
 
 ## The application
 
